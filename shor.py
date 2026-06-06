@@ -1,9 +1,9 @@
 from math import gcd
 from fractions import Fraction
 
-from qiskit import QuantumCircuit, transpile
+from qiskit import QuantumCircuit
 from qiskit.circuit.library import QFT
-from qiskit_aer import AerSimulator
+from qiskit.primitives import StatevectorSampler
 
 
 N = 15  # Number to factor
@@ -59,10 +59,10 @@ qc.append(QFT(n_count, inverse=True).to_gate(), range(n_count))  # Inverse QFT t
 
 qc.measure(range(n_count), range(n_count))  # Measure counting qubits into classical bits
 
-backend = AerSimulator()                          # Local Aer state-vector simulator
-compiled = transpile(qc, backend)                 # Optimize circuit for the backend
-result = backend.run(compiled, shots=2048).result()  # Run 2048 shots
-counts = result.get_counts()                      # Histogram of measured bitstrings
+sampler = StatevectorSampler()                    # Use built-in StatevectorSampler
+job = sampler.run([qc], shots=2048)               # Run 2048 shots
+result = job.result()                             # Get simulation result
+counts = result[0].data.c.get_counts()            # Get counts for classical register 'c'
 
 print("Counts:")
 print(counts)
